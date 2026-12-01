@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le dépérissement du pin sylvestre dans les Alpes-Maritimes | Hackathon Geodatalab 2026</title>
+<meta name="description" content="Défi 1 du Hackathon Geodatalab 2026 : les facteurs du dépérissement du pin sylvestre dans les Alpes-Maritimes, les zones vulnérables aujourd'hui et en 2050, et les volumes de bois concernés.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230F8060'/%3E%3Cpath d='M16 2a14 14 0 0 1 12.6 20L16 16z' fill='%23C27A12'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#accueil"><i class="brand-dot"></i><span>Pin sylvestre 06</span></a>
+  <nav id="nav" aria-label="Sections">
+    <a href="#defi">Le défi</a>
+    <a href="#methode">Comment on a fait</a>
+    <a href="#comment">Comment ça se passe</a>
+    <a href="#pourquoi">Pourquoi</a>
+    <a href="#2050">2050</a>
+    <a href="#volumes">Volumes</a>
+    <a href="#decider">Décider</a>
+    <a href="#fiabilite">Fiabilité</a>
+    <a href="#apports">Ce que ça apporte</a>
+    <a href="#sources">IA et sources</a>
+  </nav>
+  <button class="btn solid" id="btnPresent" type="button" title="Naviguer section par section avec les flèches du clavier">Mode présentation</button>
+</header>
+<div class="progress" id="progress"></div>
+
+<!-- ================= ACCUEIL ================= -->
+<section class="hero" id="accueil">
+  <div class="hero-text">
+    <p class="hero-kicker">Hackathon Geodatalab 2026, «&nbsp;48 h pour faire parler le sol&nbsp;». Défi 1 proposé par les Communes forestières et l'Observatoire régional de la forêt et du bois.</p>
+    <h1>Pourquoi le pin sylvestre dépérit, et où il sera menacé demain</h1>
+    <p class="hero-lead">Nous avons croisé les pinèdes malades vues par satellite avec le sol, le relief et le climat des Alpes-Maritimes. Un modèle d'intelligence artificielle explicable nous dit quels facteurs comptent, quelles zones sont fragiles aujourd'hui et en 2050, et combien de bois est en jeu.</p>
+    <div class="hero-answers">
+      <a href="#pourquoi"><b>64&nbsp;%</b><span>du risque expliqué par le climat, 24&nbsp;% par le sol</span></a>
+      <a href="#2050"><b>× 4 à 5</b><span>de pinède saine en risque fort d'ici 2050</span></a>
+      <a href="#volumes"><b>1,4 à 1,9&nbsp;Mm³</b><span>de bois sain aujourd'hui, menacé en 2050</span></a>
+    </div>
+  </div>
+  <div class="hero-map-wrap">
+    <div id="heroMap" aria-label="Carte du risque de dépérissement, aujourd'hui et en 2050"></div>
+    <div class="timebar">
+      <div class="timebar-top"><strong id="heroLabel">Aujourd'hui</strong><span>Risque de dépérissement des pinèdes</span></div>
+      <input type="range" id="heroRange" min="0" max="100" value="0" aria-label="Faire avancer le temps de aujourd'hui à 2050">
+      <div class="timebar-ticks"><span>Aujourd'hui</span><span>2050 modéré</span><span>2050 pessimiste</span></div>
+      <div class="hint">Glissez le curseur pour voir le risque évoluer.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LE DÉFI ================= -->
+<section class="s" id="defi">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">?</span>La question posée</div>
+        <h2>Comprendre un dépérissement pour mieux gérer la forêt</h2>
+      </div>
+      <p class="lead">Dans les Alpes-Maritimes, de nombreux pins sylvestres jaunissent, perdent leurs aiguilles et meurent. Les Communes forestières veulent savoir <strong>pourquoi</strong>, <strong>où</strong> et <strong>combien</strong>, pour décider où intervenir en premier.</p>
+    </div>
+
+    <div class="asks">
+      <div class="ask">
+        <div class="num">1</div>
+        <h3>Trouver les facteurs</h3>
+        <p>Quel rôle jouent le sol, le relief et le climat dans le dépérissement&nbsp;?</p>
+        <div class="answer">Notre réponse&nbsp;: <a href="#comment">comment ça se passe</a> et <a href="#pourquoi">pourquoi</a>.</div>
+      </div>
+      <div class="ask">
+        <div class="num">2</div>
+        <h3>Cartographier les zones vulnérables</h3>
+        <p>Où le pin est-il fragile aujourd'hui, et où le sera-t-il avec le climat de demain&nbsp;?</p>
+        <div class="answer">Notre réponse&nbsp;: <a href="#2050">la prédiction pour 2050</a> et <a href="#decider">la carte des communes</a>.</div>
+      </div>
+      <div class="ask">
+        <div class="num">3</div>
+        <h3>Estimer les volumes de bois</h3>
+        <p>Combien de bois est déjà touché, et combien est menacé&nbsp;?</p>
+        <div class="answer">Notre réponse&nbsp;: <a href="#volumes">les volumes par commune</a>.</div>
+      </div>
+    </div>
+
+    <div class="takeaway"><p>Notre fil conducteur&nbsp;: partir de ce qu'on observe vraiment (les arbres malades vus par satellite), comprendre ce qui l'explique, puis s'en servir pour prévoir et aider à décider.</p></div>
+  </div>
+</section>
+
+<!-- ================= MÉTHODE ================= -->
+<section class="s alt" id="methode">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">A</span>Comment on a fait</div>
+        <h2>Neuf étapes, des données brutes à l'outil d'aide à la décision</h2>
+      </div>
+      <p class="lead">Cliquez sur une étape pour voir ce que nous avons fait, avec quels réglages, et pourquoi. Tout le traitement est automatisé dans un seul programme Python, qui peut être relancé de bout en bout.</p>
+    </div>
+
+    <div class="steps">
+      <ol class="step-list" id="stepList">
+        <li><button type="button" data-step="0" class="on">Préparer les pinèdes dans QGIS</button></li>
+        <li><button type="button" data-step="1">Poser une grille de 90&nbsp;m</button></li>
+        <li><button type="button" data-step="2">Donner un état à chaque maille</button></li>
+        <li><button type="button" data-step="3">Décrire le sol, le relief, le climat</button></li>
+        <li><button type="button" data-step="4">Choisir et régler le modèle</button></li>
+        <li><button type="button" data-step="5">Vérifier qu'il est fiable</button></li>
+        <li><button type="button" data-step="6">Comprendre le pourquoi</button></li>
+        <li><button type="button" data-step="7">Prédire 2050</button></li>
+        <li><button type="button" data-step="8">Aider à décider</button></li>
+      </ol>
+
+      <div class="step-body" id="stepBody">
+
+        <!-- 1 -->
+        <div class="step-pane on">
+          <h3>Préparer les pinèdes dans QGIS</h3>
+          <p>Il fallait d'abord savoir où se trouve le pin sylvestre, et lequel est malade. Nous avons combiné deux cartes&nbsp;:</p>
+          <ul>
+            <li><strong>La BD Forêt de l'IGN</strong>, la carte officielle des forêts françaises, filtrée pour garder seulement les forêts de pin sylvestre.</li>
+            <li><strong>FORDEAD</strong>, une méthode de l'INRAE qui repère sur les images satellite Sentinel-2 les arbres dont la couleur change anormalement, signe de dépérissement (Dutrieux et al., 2024). Elle distingue «&nbsp;dépérissant&nbsp;» et «&nbsp;très dépérissant&nbsp;».</li>
+          </ul>
+          <div class="qgis" aria-label="Schéma des opérations QGIS">
+            <figure>
+              <svg viewBox="0 0 200 140" role="img" aria-label="Les deux couches superposées">
+                <rect width="200" height="140" fill="#EEF1EA" rx="8"/>
+                <path id="pinPath" d="M24 40 C40 14 92 12 120 24 C150 36 182 30 184 62 C186 96 150 124 104 120 C66 117 30 124 20 96 C12 74 14 56 24 40Z" fill="#386810" opacity=".85"/>
+                <g fill="#e89820" stroke="#9A2E1A" stroke-width="1.2"><circle cx="70" cy="56" r="15"/><circle cx="136" cy="88" r="12"/><circle cx="112" cy="46" r="8"/><circle cx="178" cy="122" r="11"/><circle cx="28" cy="120" r="9"/></g>
+              </svg>
+              <figcaption><b>1. Superposer</b>Pinèdes (vert) et zones dépérissantes FORDEAD (orange). Certaines zones orange sont hors des pinèdes.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 200 140" role="img" aria-label="Intersection">
+                <defs><clipPath id="cp"><path d="M24 40 C40 14 92 12 120 24 C150 36 182 30 184 62 C186 96 150 124 104 120 C66 117 30 124 20 96 C12 74 14 56 24 40Z"/></clipPath></defs>
+                <rect width="200" height="140" fill="#EEF1EA" rx="8"/>
+                <path d="M24 40 C40 14 92 12 120 24 C150 36 182 30 184 62 C186 96 150 124 104 120 C66 117 30 124 20 96 C12 74 14 56 24 40Z" fill="none" stroke="#386810" stroke-dasharray="4 3" stroke-width="1.5"/>
+                <g clip-path="url(#cp)" fill="#e89820" stroke="#9A2E1A" stroke-width="1.2"><circle cx="70" cy="56" r="15"/><circle cx="136" cy="88" r="12"/><circle cx="112" cy="46" r="8"/><circle cx="178" cy="122" r="11"/><circle cx="28" cy="120" r="9"/></g>
+              </svg>
+              <figcaption><b>2. Intersection</b>On garde seulement le dépérissement situé dans les pinèdes de pin sylvestre.</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 200 140" role="img" aria-label="Soustraction">
+                <defs><mask id="mk"><rect width="200" height="140" fill="#fff"/><g fill="#000"><circle cx="70" cy="56" r="15"/><circle cx="136" cy="88" r="12"/><circle cx="112" cy="46" r="8"/></g></mask></defs>
+                <rect width="200" height="140" fill="#EEF1EA" rx="8"/>
+                <path d="M24 40 C40 14 92 12 120 24 C150 36 182 30 184 62 C186 96 150 124 104 120 C66 117 30 124 20 96 C12 74 14 56 24 40Z" fill="#386810" opacity=".85" mask="url(#mk)"/>
+              </svg>
+              <figcaption><b>3. Soustraction</b>Pinède moins zones dépérissantes&nbsp;: il reste les <strong>pins sains</strong>.</figcaption>
+            </figure>
+          </div>
+          <p class="small">Avant ces opérations, nous avons réparé les géométries (petits défauts de contours qui bloquent les calculs) et vérifié que toutes les couches étaient dans la même projection, le Lambert 93.</p>
+          <div class="step-why"><b>Pourquoi&nbsp;:</b> sans cette étape, on mélangerait des pins avec d'autres essences, et on ne pourrait pas comparer les pins malades aux pins sains.</div>
+        </div>
+
+        <!-- 2 -->
+        <div class="step-pane">
+          <h3>Poser une grille de carrés de 90&nbsp;m</h3>
+          <p>Nos données n'ont pas toutes la même finesse&nbsp;: 10&nbsp;m pour les pins, 30&nbsp;m pour le relief, 90&nbsp;m pour le sol, 1&nbsp;km pour le climat. Pour les comparer, il faut une base commune. Nous avons posé sur tout le département une grille de carrés de <strong>90&nbsp;m × 90&nbsp;m</strong> (environ 0,8&nbsp;ha), appelés <strong>mailles</strong>.</p>
+          <svg viewBox="0 0 560 190" role="img" aria-label="Les données ramenées sur la même grille" style="width:100%;max-width:640px;margin:8px 0 14px">
+            <g font-family="Plex,sans-serif" font-size="12" fill="#17241D">
+              <g transform="translate(0,10)"><rect width="110" height="110" fill="#386810" opacity=".15"/><g stroke="#386810" stroke-opacity=".45">
+                <path d="M11 0v110M22 0v110M33 0v110M44 0v110M55 0v110M66 0v110M77 0v110M88 0v110M99 0v110M0 11h110M0 22h110M0 33h110M0 44h110M0 55h110M0 66h110M0 77h110M0 88h110M0 99h110"/></g><text y="132">Pins&nbsp;: 10&nbsp;m</text></g>
+              <g transform="translate(140,10)"><rect width="110" height="110" fill="#8a6d3b" opacity=".18"/><g stroke="#8a6d3b" stroke-opacity=".5"><path d="M36.7 0v110M73.3 0v110M0 36.7h110M0 73.3h110"/></g><text y="132">Relief&nbsp;: 30&nbsp;m</text></g>
+              <g transform="translate(280,10)"><rect width="110" height="110" fill="#C27A12" opacity=".25" stroke="#C27A12" stroke-width="2"/><text y="132">Sol&nbsp;: 90&nbsp;m</text></g>
+              <g transform="translate(420,10)"><rect width="110" height="110" fill="#2F6FA8" opacity=".14"/><text x="10" y="60" fill="#2F6FA8">≈ 1/11 d'un</text><text x="10" y="76" fill="#2F6FA8">carré de 1&nbsp;km</text><text y="132">Climat&nbsp;: 1&nbsp;km</text></g>
+              <text y="176" fill="#4A5A51">Tout est ramené sur le carré de 90&nbsp;m&nbsp;: on fait la moyenne du plus fin, on lit la valeur du plus grossier.</text>
+            </g>
+          </svg>
+          <p>Chaque maille reçoit un identifiant unique et ses coordonnées. Elle devient une ligne de notre tableau de travail.</p>
+          <div class="step-why"><b>Pourquoi 90&nbsp;m&nbsp;:</b> c'est la finesse des cartes de sol, qui sont au cœur du sujet («&nbsp;faire parler le sol&nbsp;»). Une grille plus fine aurait inventé une précision que le sol n'a pas&nbsp;; une grille plus grossière aurait perdu le détail des pinèdes.</div>
+        </div>
+
+        <!-- 3 -->
+        <div class="step-pane">
+          <h3>Donner un état à chaque maille</h3>
+          <p>Chaque maille de 90&nbsp;m est découpée en <strong>81 petits carrés de 10&nbsp;m</strong>. On compte combien sont des pins sains, des pins dépérissants ou des zones brûlées, puis on applique trois règles simples. <strong>Essayez&nbsp;:</strong> cliquez sur les petits carrés pour les changer.</p>
+          <div class="palette-pick" id="pickV">
+            <button type="button" data-v="1" class="on"><i style="background:#386810"></i>Pin sain</button>
+            <button type="button" data-v="2"><i style="background:#e89820"></i>Pin dépérissant</button>
+            <button type="button" data-v="3"><i style="background:#5d5d5d"></i>Brûlé (incendie)</button>
+            <button type="button" data-v="0"><i style="background:#E6E1D3"></i>Pas de pin</button>
+          </div>
+          <div class="cellsim">
+            <div class="cellgrid" id="cellGrid" aria-label="Maille de 90 m découpée en 81 carrés de 10 m"></div>
+            <div>
+              <div class="gauge"><span>Couverture en pin</span><div class="bar"><i id="gPin" style="background:#386810"></i><s style="left:50%"></s></div><b id="tPin">0&nbsp;%</b></div>
+              <div class="gauge"><span>Pins dépérissants</span><div class="bar"><i id="gDep" style="background:#e89820"></i><s style="left:30%"></s></div><b id="tDep">0&nbsp;%</b></div>
+              <div class="gauge"><span>Pins brûlés</span><div class="bar"><i id="gBr" style="background:#5d5d5d"></i><s style="left:50%"></s></div><b id="tBr">0&nbsp;%</b></div>
+              <div class="verdict"><div class="small">État de la maille</div><div class="v" id="verdict">—</div><div class="small" id="verdictWhy"></div></div>
+              <div class="presets">
+                <button class="btn" type="button" data-preset="sain">Exemple sain</button>
+                <button class="btn" type="button" data-preset="touche">Exemple touché</button>
+                <button class="btn" type="button" data-preset="brule">Exemple brûlé</button>
+                <button class="btn" type="button" data-preset="peu">Trop peu de pin</button>
+              </div>
+            </div>
+          </div>
+          <ul style="margin-top:18px">
+            <li><strong>Règle 1&nbsp;:</strong> au moins <strong>50&nbsp;%</strong> de la maille doit être du pin, sinon on ne l'étudie pas.</li>
+            <li><strong>Règle 2&nbsp;:</strong> si au moins <strong>50&nbsp;%</strong> des pins sont dans une zone brûlée, la maille est retirée. Les incendies viennent d'<span class="def" title="European Forest Fire Information System : la base européenne des surfaces brûlées">EFFIS</span> (2008-2026). Un pin brûlé n'est pas un pin dépérissant&nbsp;: <strong>153&nbsp;ha</strong> de faux dépérissement ont ainsi été écartés.</li>
+            <li><strong>Règle 3&nbsp;:</strong> si au moins <strong>30&nbsp;%</strong> des pins dépérissent, la maille est <strong>touchée</strong>. Sinon, elle est <strong>saine</strong>.</li>
+          </ul>
+          <div class="step-why"><b>Résultat&nbsp;:</b> 67 311 mailles de pin, soit environ 50&nbsp;000 ha. Après avoir gardé celles où toutes les données existent, il reste <b>61 944 mailles</b>, dont <b>11&nbsp;% touchées</b>.</div>
+        </div>
+
+        <!-- 4 -->
+        <div class="step-pane">
+          <h3>Décrire chaque maille&nbsp;: sol, relief, climat</h3>
+          <p>Pour chaque maille, nous avons calculé 11 caractéristiques. Elles décrivent toutes, d'une façon ou d'une autre, <strong>l'eau dont l'arbre dispose</strong> en été.</p>
+          <div class="tbl-scroll">
+          <table class="tbl">
+            <thead><tr><th>Famille</th><th>Ce que nous avons mesuré</th><th>Source et finesse</th><th>Réglage choisi</th></tr></thead>
+            <tbody>
+              <tr><td>Sol</td><td>Réserve en eau du sol (l'eau qu'il peut stocker pour les racines), argile, limon, cailloux</td><td>Cartes des sols INRAE, 90&nbsp;m (Román Dobarco et al., 2019)</td><td>Texture prise entre 15 et 30&nbsp;cm de profondeur, là où se trouvent beaucoup de racines&nbsp;; réserve en eau sur 2&nbsp;m, cailloux déduits</td></tr>
+              <tr><td>Relief</td><td>Pente, versant nord ou sud, zones où l'eau s'accumule (indice d'humidité de Beven et Kirkby, 1979)</td><td>Modèle de terrain Copernicus 30&nbsp;m et MERIT Hydro (Yamazaki et al., 2019), calculés dans Google Earth Engine</td><td>Moyenne sur la maille&nbsp;; l'altitude est volontairement exclue (voir étape 8)</td></tr>
+              <tr><td>Climat</td><td>Chaleur de l'été, pluie de l'été, pluie de l'année, contraste des pluies entre saisons</td><td>WorldClim 2.1, 1&nbsp;km (Fick et Hijmans, 2017)</td><td>Moyennes 1970-2000&nbsp;; bords côtiers complétés par les valeurs voisines</td></tr>
+              <tr><td>2050</td><td>Les mêmes variables de climat, pour 2041-2060</td><td>Modèle climatique IPSL-CM6A-LR (Boucher et al., 2020)</td><td>Deux scénarios du GIEC&nbsp;: modéré (SSP2-4.5) et pessimiste (SSP5-8.5)</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="step-why"><b>Pourquoi ces facteurs&nbsp;:</b> le pin sylvestre meurt surtout de soif quand l'été est chaud et sec (Allen et al., 2010). La chaleur augmente ses besoins en eau&nbsp;; le sol et le relief décident de l'eau qu'il trouve.</div>
+        </div>
+
+        <!-- 5 -->
+        <div class="step-pane">
+          <h3>Choisir et régler le modèle&nbsp;: une forêt aléatoire</h3>
+          <p>Nous avons donné au modèle notre tableau&nbsp;: pour chaque maille, ses 11 caractéristiques et son état (saine ou touchée). Il doit apprendre à reconnaître les conditions qui mènent au dépérissement.</p>
+          <div class="grid2" style="gap:26px">
+            <div class="forest">
+              <svg viewBox="0 0 320 200" role="img" aria-label="Plusieurs arbres de décision qui votent">
+                <g font-family="Plex,sans-serif" font-size="11" fill="#17241D">
+                  <g transform="translate(10,10)">
+                    <rect x="0" y="0" width="92" height="26" rx="6" fill="#fff" stroke="#17241D"/><text x="8" y="17">Été &gt; 17&nbsp;°C&nbsp;?</text>
+                    <path d="M46 26 L22 52 M46 26 L70 52" stroke="#17241D"/>
+                    <rect x="0" y="52" width="44" height="22" rx="6" fill="#0F8060"/><text x="8" y="67" fill="#fff">sain</text>
+                    <rect x="48" y="52" width="44" height="22" rx="6" fill="#9A2E1A"/><text x="52" y="67" fill="#fff">touché</text>
+                  </g>
+                  <g transform="translate(114,10)">
+                    <rect x="0" y="0" width="92" height="26" rx="6" fill="#fff" stroke="#17241D"/><text x="8" y="17">Argile &gt; 20&nbsp;%&nbsp;?</text>
+                    <path d="M46 26 L22 52 M46 26 L70 52" stroke="#17241D"/>
+                    <rect x="0" y="52" width="44" height="22" rx="6" fill="#0F8060"/><text x="8" y="67" fill="#fff">sain</text>
+                    <rect x="48" y="52" width="44" height="22" rx="6" fill="#9A2E1A"/><text x="52" y="67" fill="#fff">touché</text>
+                  </g>
+                  <g transform="translate(218,10)">
+                    <rect x="0" y="0" width="92" height="26" rx="6" fill="#fff" stroke="#17241D"/><text x="8" y="17">Pente &gt; 30°&nbsp;?</text>
+                    <path d="M46 26 L22 52 M46 26 L70 52" stroke="#17241D"/>
+                    <rect x="0" y="52" width="44" height="22" rx="6" fill="#0F8060"/><text x="8" y="67" fill="#fff">sain</text>
+                    <rect x="48" y="52" width="44" height="22" rx="6" fill="#9A2E1A"/><text x="52" y="67" fill="#fff">touché</text>
+                  </g>
+                  <text x="160" y="112" text-anchor="middle" fill="#4A5A51">… 200 arbres, chacun sur un tirage différent des données</text>
+                  <path d="M56 92 L150 140 M160 92 L160 140 M264 92 L170 140" stroke="#C27A12" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <rect x="90" y="140" width="140" height="44" rx="10" fill="#17241D"/>
+                  <text x="160" y="159" text-anchor="middle" fill="#fff" font-weight="600">Vote des 200 arbres</text>
+                  <text x="160" y="175" text-anchor="middle" fill="#F0C27A">probabilité de dépérir</text>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <p><strong>Le principe</strong> (Breiman, 2001)&nbsp;: un arbre de décision pose une suite de questions simples. Une «&nbsp;forêt aléatoire&nbsp;» (<em>Random Forest</em>) en fait pousser 200, chacun sur une partie différente des données, puis les fait <strong>voter</strong>. Le résultat est une probabilité de dépérir, entre 0 et 1.</p>
+              <p class="small">Ce n'est pas un réseau de neurones&nbsp;: chaque décision reste une question lisible, ce qui rend le modèle explicable.</p>
+            </div>
+          </div>
+          <h4 style="margin-top:14px">Nos réglages</h4>
+          <div class="params">
+            <div class="param"><b>200 arbres</b><span>Assez pour que le vote soit stable&nbsp;; au-delà, le résultat ne change plus.</span></div>
+            <div class="param"><b>20 mailles minimum</b><span>par décision finale, pour que le modèle apprenne des règles générales et pas des cas isolés par cœur.</span></div>
+            <div class="param"><b>Rééquilibrage</b><span>Les mailles touchées ne sont que 11&nbsp;%&nbsp;: on leur donne plus de poids pour que le modèle ne les ignore pas.</span></div>
+            <div class="param"><b>Choix au hasard des questions</b><span>Chaque arbre ne regarde qu'une partie des facteurs à chaque question, pour que les arbres soient variés.</span></div>
+          </div>
+          <div class="step-why"><b>Pourquoi ce modèle&nbsp;:</b> il sait combiner plusieurs facteurs et repérer des seuils («&nbsp;au-delà de 16&nbsp;°C…&nbsp;»), il résiste bien aux données imparfaites, et il s'explique bien avec SHAP. Nous l'avons comparé à un modèle plus simple, la régression logistique, qui ne voit que des tendances en ligne droite&nbsp;: <b>la forêt aléatoire fait nettement mieux</b> (étape suivante).</div>
+        </div>
+
+        <!-- 6 -->
+        <div class="step-pane">
+          <h3>Vérifier que le modèle est fiable</h3>
+          <p>Un modèle peut «&nbsp;tricher&nbsp;» en apprenant par cœur des zones voisines. Pour l'éviter, nous avons fait une <strong>validation spatiale</strong> (Roberts et al., 2017)&nbsp;: le département est découpé en <strong>blocs de 10&nbsp;km</strong>. On cache des blocs entiers au modèle, on l'entraîne sur les autres, puis on lui demande de deviner l'état des blocs cachés. On recommence 5 fois.</p>
+          <p>La note utilisée est l'<span class="def" title="Area Under the Curve : la probabilité que le modèle donne un risque plus élevé à une maille touchée qu'à une maille saine prise au hasard">AUC</span>&nbsp;: <strong>0,5 = hasard</strong>, <strong>1 = parfait</strong>.</p>
+          <div class="chart-box sm"><canvas id="chAuc" aria-label="Note AUC pour chacun des 5 tests"></canvas></div>
+          <div class="step-why"><b>Résultat&nbsp;:</b> la forêt aléatoire obtient <b>0,72 en moyenne</b> sur des zones qu'elle n'a jamais vues, contre 0,63 pour la régression logistique. Elle est aussi plus régulière d'un test à l'autre. <a href="#fiabilite">Voir la partie fiabilité</a>.</div>
+        </div>
+
+        <!-- 7 -->
+        <div class="step-pane">
+          <h3>Comprendre le pourquoi</h3>
+          <p>Un bon score ne suffit pas&nbsp;: il faut savoir <strong>sur quoi</strong> le modèle s'appuie. Nous avons utilisé trois méthodes complémentaires, détaillées dans la partie <a href="#pourquoi">Pourquoi</a>&nbsp;:</p>
+          <ul>
+            <li><strong>Le classement des facteurs</strong>&nbsp;: on mélange un facteur au hasard et on regarde de combien le modèle se trompe en plus (Fisher et al., 2019).</li>
+            <li><strong>Les courbes de réponse</strong>&nbsp;: on fait varier un seul facteur et on regarde comment le risque évolue (Friedman, 2001).</li>
+            <li><strong>SHAP</strong>&nbsp;: pour chaque maille, la part de chaque facteur dans son risque (Lundberg et Lee, 2017).</li>
+          </ul>
+          <div class="step-why"><b>Pourquoi trois méthodes&nbsp;:</b> si elles disent la même chose, la conclusion est solide. C'est le cas pour la chaleur de l'été et l'argile.</div>
+        </div>
+
+        <!-- 8 -->
+        <div class="step-pane">
+          <h3>Prédire 2050</h3>
+          <p>Le sol et le relief ne changent pas d'ici 2050, le climat si. Nous avons donc gardé <strong>le même sol et le même relief</strong>, remplacé <strong>seulement le climat</strong> par celui de 2041-2060, et redemandé au modèle le risque de chaque maille.</p>
+          <ul>
+            <li><strong>Scénario modéré (SSP2-4.5)</strong>&nbsp;: les émissions de gaz à effet de serre baissent lentement.</li>
+            <li><strong>Scénario pessimiste (SSP5-8.5)</strong>&nbsp;: les émissions continuent d'augmenter fortement (O'Neill et al., 2016).</li>
+          </ul>
+          <div class="step-why"><b>Pourquoi nous avons retiré l'altitude&nbsp;:</b> l'altitude ne change pas en 2050, mais ce qu'elle représente (la fraîcheur) change. Si le modèle avait appris «&nbsp;en altitude, on est protégé&nbsp;», il aurait sous-estimé le risque futur. En la retirant, il raisonne directement sur la température et la pluie, qui elles évoluent.</div>
+          <p style="margin-top:14px"><a href="#2050">Voir les résultats pour 2050</a></p>
+        </div>
+
+        <!-- 9 -->
+        <div class="step-pane">
+          <h3>Aider à décider</h3>
+          <p>Une carte de 60&nbsp;000 mailles est précise, mais difficile à utiliser pour décider. Nous avons donc regroupé les résultats <strong>par commune</strong> et ajouté les <strong>volumes de bois</strong> de la carte FORMS (Schwartz et al., 2023).</p>
+          <p>Chaque commune reçoit une priorité selon la part de sa pinède en risque fort en 2050 (scénario pessimiste, par prudence)&nbsp;:</p>
+          <ul>
+            <li><span class="prio r"><i></i>Anticiper le renouvellement</span>&nbsp;: 40&nbsp;% ou plus de la pinède en risque fort.</li>
+            <li><span class="prio o"><i></i>Adapter la gestion</span>&nbsp;: entre 20 et 40&nbsp;%.</li>
+            <li><span class="prio g"><i></i>Surveiller</span>&nbsp;: moins de 20&nbsp;%.</li>
+          </ul>
+          <p style="margin-top:14px"><a href="#decider">Ouvrir la carte des communes</a></p>
+        </div>
+
+        <div class="step-nav"><button class="btn" type="button" id="stepPrev">Étape précédente</button><button class="btn solid" type="button" id="stepNext">Étape suivante</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMMENT ÇA SE PASSE ================= -->
+<section class="s" id="comment">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">1</span>Réponse 1, d'après nos résultats</div>
+        <h2>Comment le dépérissement se passe</h2>
+      </div>
+      <p class="lead">Ce que les données montrent&nbsp;: où les pins dépérissent, en quelle quantité, et dans quelles conditions de sol, de relief et de climat.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>50&nbsp;000 ha</b><span>de pinède de pin sylvestre étudiée</span></div>
+      <div class="stat"><b>11&nbsp;%</b><span>des mailles de pin sont touchées</span></div>
+      <div class="stat"><b>5 600&nbsp;ha</b><span>de pins dépérissants observés par satellite</span></div>
+      <div class="stat"><b>153&nbsp;ha</b><span>d'incendies retirés pour ne pas fausser l'analyse</span></div>
+    </div>
+
+    <div class="split">
+      <div>
+        <h3>Où ça se passe</h3>
+        <p>Le dépérissement n'est pas réparti au hasard&nbsp;: il forme des <strong>foyers</strong>. Les plus grands sont dans <strong>l'ouest et le nord-ouest du département</strong>, dans les vallées de l'intérieur (haut Var, Cians, Estéron)&nbsp;: Saint-Auban, Guillaumes, Pierlas, Les Mujouls, Andon, Villeneuve-d'Entraunes.</p>
+        <p>Survolez la carte&nbsp;: chaque commune affiche sa surface de pinède et de pins dépérissants.</p>
+        <div class="legend">
+          <span><i style="background:#386810"></i>Pin sain</span>
+          <span><i style="background:#e89820"></i>Dépérissant</span>
+          <span><i style="background:#a02828"></i>Très dépérissant</span>
+        </div>
+      </div>
+      <div class="map" id="mapObs" aria-label="Carte des pins sains et dépérissants observés"></div>
+    </div>
+
+    <h3 style="margin:64px 0 8px">Dans quelles conditions</h3>
+    <p>Les courbes ci-dessous montrent comment le risque de dépérir évolue quand <strong>un seul facteur change</strong>, tous les autres restant les mêmes. Choisissez un facteur.</p>
+    <div class="tabs" id="curveTabs">
+      <button type="button" class="on" data-c="0">Chaleur de l'été</button>
+      <button type="button" data-c="1">Argile du sol</button>
+      <button type="button" data-c="2">Contraste des pluies</button>
+      <button type="button" data-c="3">Pluie de l'été</button>
+    </div>
+    <div class="curve-pane on">
+      <img src="img/courbe_temperature_ete.png" alt="Courbe : le risque augmente avec la température moyenne de l'été" loading="lazy">
+      <div><div class="big">Au-delà de 16&nbsp;°C en été, le risque grimpe.</div>
+        <p>En dessous de 15,5&nbsp;°C de moyenne estivale, le risque reste bas (environ 0,22). Il fait un saut vers 16&nbsp;°C, puis continue de monter jusqu'à 0,31 vers 19,5&nbsp;°C. <strong>Plus l'été est chaud, plus le pin souffre.</strong></p>
+        <p class="small">Aujourd'hui, la moyenne de l'été dans nos pinèdes est de 17&nbsp;°C&nbsp;: beaucoup sont déjà au-dessus du seuil.</p></div>
+    </div>
+    <div class="curve-pane">
+      <img src="img/courbe_argile.png" alt="Courbe : le risque augmente avec la part d'argile" loading="lazy">
+      <div><div class="big">Les sols argileux sont plus risqués.</div>
+        <p>Le risque est stable jusqu'à 20&nbsp;% d'argile, puis monte nettement, et encore plus au-delà de 30&nbsp;%. <strong>Le sol compte vraiment</strong>&nbsp;: à climat égal, un pin sur sol argileux dépérit plus souvent.</p></div>
+    </div>
+    <div class="curve-pane">
+      <img src="img/courbe_saisonnalite.png" alt="Courbe : le risque baisse quand le contraste des pluies augmente" loading="lazy">
+      <div><div class="big">Le risque est plus fort là où les pluies sont régulières.</div>
+        <p>Ce facteur mesure si la pluie tombe surtout à certaines saisons (valeur forte) ou de façon régulière toute l'année (valeur faible). Le risque est élevé sous 29&nbsp;%, et faible au-delà de 31&nbsp;%.</p>
+        <p class="small">Dans les Alpes-Maritimes, les pluies régulières correspondent surtout aux vallées de l'intérieur du nord-ouest. Ce facteur indique donc en grande partie <strong>où</strong> se trouve le problème, plus qu'un mécanisme à lui seul.</p></div>
+    </div>
+    <div class="curve-pane">
+      <img src="img/courbe_pluie_ete.png" alt="Courbe : le risque est maximal pour une pluie d'été autour de 150 mm" loading="lazy">
+      <div><div class="big">Le risque culmine vers 150&nbsp;mm de pluie en été.</div>
+        <p>Le risque est plus élevé pour des pluies d'été moyennes (140 à 160&nbsp;mm), typiques des vallées intérieures où vit l'essentiel du pin sylvestre, et plus faible aux deux extrêmes.</p>
+        <p class="small">Comme le contraste des pluies, ce facteur décrit aussi la région. C'est pourquoi nous regardons surtout la chaleur et le sol pour expliquer le mécanisme.</p></div>
+    </div>
+
+    <h3 style="margin:64px 0 6px">Le scénario du dépérissement, en résumé</h3>
+    <ol class="howlist">
+      <li><div><h4>L'été est chaud</h4><p>Au-delà de 16&nbsp;°C de moyenne estivale, le pin transpire davantage et a besoin de plus d'eau.</p></div></li>
+      <li><div><h4>Le sol ne lui rend pas l'eau facilement</h4><p>Sur les sols riches en argile (plus de 20&nbsp;%), sur les pentes fortes, le risque augmente.</p></div></li>
+      <li><div><h4>Dans certaines vallées de l'intérieur</h4><p>Les foyers se concentrent à l'ouest et au nord-ouest, là où le pin vit à basse et moyenne altitude.</p></div></li>
+      <li><div><h4>Le pin s'affaiblit, jaunit, puis meurt par taches</h4><p>C'est ce que le satellite voit&nbsp;: des foyers qui couvrent 11&nbsp;% des pinèdes.</p></div></li>
+    </ol>
+    <div class="takeaway"><p>Le dépérissement se produit quand <strong>un été chaud</strong> se combine à <strong>un sol qui fournit mal l'eau</strong>, dans des vallées précises de l'intérieur. Aucun facteur seul ne suffit&nbsp;: c'est leur combinaison qui compte.</p></div>
+  </div>
+</section>
+
+<!-- ================= POURQUOI ================= -->
+<section class="s alt" id="pourquoi">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">1</span>Réponse 1, la cause</div>
+        <h2>Pourquoi ça se produit</h2>
+      </div>
+      <p class="lead">Pour répondre, nous n'avons pas seulement regardé les cartes&nbsp;: nous avons fait «&nbsp;parler&nbsp;» le modèle avec trois méthodes, puis comparé avec ce que dit la recherche.</p>
+    </div>
+
+    <div class="methods3">
+      <div class="method"><div class="q">Quels facteurs comptent le plus&nbsp;?</div><p>On mélange les valeurs d'un facteur au hasard. Si le modèle se trompe beaucoup plus, ce facteur est important.</p><div class="ref">Importance par permutation, d'après Fisher, Rudin et Dominici (2019)</div></div>
+      <div class="method"><div class="q">Dans quel sens jouent-ils&nbsp;?</div><p>SHAP calcule, pour chaque maille, la part de chaque facteur dans son risque, comme on partage une addition au restaurant.</p><div class="ref">Valeurs de Shapley, d'après Lundberg et Lee (2017)</div></div>
+      <div class="method"><div class="q">Qu'est-ce qui changera en 2050&nbsp;?</div><p>On compare les parts SHAP d'aujourd'hui et de 2050&nbsp;: la différence montre ce qui fait monter le risque.</p><div class="ref">SHAP pour les forêts d'arbres, d'après Lundberg et al. (2020)</div></div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3>1. Le classement des facteurs</h3>
+        <p>Le climat arrive en tête, puis le sol. Le relief joue un rôle plus faible.</p>
+        <div class="seg" id="impSeg" style="margin:4px 0 12px"><button type="button" class="on" data-m="fam">Par famille</button><button type="button" data-m="det">Facteur par facteur</button></div>
+        <div class="chart-box"><canvas id="chImp" aria-label="Importance des facteurs"></canvas></div>
+      </div>
+      <div>
+        <h3>2. SHAP&nbsp;: la part de chaque facteur</h3>
+        <p><strong>D'après Lundberg et Lee (2017)</strong>, SHAP part du risque moyen de toutes les mailles et répartit l'écart de chaque maille entre ses facteurs, de façon équitable. Les parts s'additionnent exactement. Exemple pour une maille fictive, pour comprendre le principe&nbsp;:</p>
+        <div class="bill" id="bill"></div>
+        <p class="small" style="margin-top:8px">Exemple illustratif construit pour expliquer la méthode. Les vraies valeurs, pour les 61 944 mailles, sont dans la figure ci-dessous.</p>
+      </div>
+    </div>
+
+    <details class="panel" style="margin-top:28px">
+      <summary style="cursor:pointer;font-weight:600">Voir la figure SHAP complète et comment la lire</summary>
+      <div class="grid2" style="margin-top:16px;align-items:center">
+        <img src="img/4_shap_resume.png" alt="Figure SHAP : contribution de chaque facteur au risque pour toutes les mailles" loading="lazy">
+        <div>
+          <p>Chaque point est une maille. <strong>À droite</strong> du trait, le facteur augmente son risque&nbsp;; <strong>à gauche</strong>, il le diminue. <strong>Rouge</strong> = valeur élevée du facteur, <strong>bleu</strong> = valeur faible.</p>
+          <ul>
+            <li><strong>Chaleur de l'été</strong>&nbsp;: les points rouges (étés chauds) sont à droite, donc la chaleur augmente le risque.</li>
+            <li><strong>Argile</strong>&nbsp;: rouge à droite, donc beaucoup d'argile augmente le risque.</li>
+            <li><strong>Contraste des pluies</strong>&nbsp;: rouge à gauche, donc des pluies très saisonnières diminuent le risque (effet surtout régional).</li>
+            <li><strong>Pente et versant nord</strong>&nbsp;: rouge à droite, effet plus faible. Le versant nord est une piste à vérifier sur le terrain, car l'ombre peut gêner la détection par satellite.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <h3 style="margin:56px 0 8px">3. Ce qui fera monter le risque d'ici 2050</h3>
+    <div class="grid2" style="align-items:center">
+      <div class="chart-box"><canvas id="chShap50" aria-label="Contribution de chaque facteur à la hausse du risque en 2050"></canvas></div>
+      <div>
+        <p>En comparant SHAP aujourd'hui et en 2050 (scénario pessimiste), une seule barre domine&nbsp;: <strong>la chaleur de l'été explique à elle seule environ les deux tiers de la hausse du risque</strong>. Viennent ensuite la baisse des pluies de l'année et de l'été.</p>
+        <p>C'est logique&nbsp;: le sol et le relief restent les mêmes, mais un sol argileux qui suffisait par un été à 17&nbsp;°C ne suffit plus par un été à 21&nbsp;°C.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:56px 0 12px">Ce que dit la recherche&nbsp;: nos résultats sont confirmés</h3>
+    <div class="lit">
+      <blockquote>Une synthèse mondiale montre que la <strong>sécheresse et la chaleur</strong> provoquent des mortalités d'arbres sur tous les continents, et que ce risque augmente avec le réchauffement.<cite>Allen et al. (2010), Forest Ecology and Management</cite></blockquote>
+      <blockquote>Dans le Valais suisse, vallée alpine sèche, la mortalité du pin sylvestre est liée surtout à la <strong>sécheresse</strong>, au relief et à la structure des peuplements&nbsp;; elle est la plus forte <strong>en dessous de 1&nbsp;000 m</strong>, où le chêne pubescent prend sa place.<cite>Rigling et al. (2013), Global Change Biology</cite></blockquote>
+      <blockquote>En région méditerranéenne française, les étés de <strong>canicule et de sécheresse 2003-2005</strong> ont fortement réduit la croissance, le feuillage et la production de cônes du pin sylvestre.<cite>Thabeet et al. (2009), Trees</cite></blockquote>
+      <blockquote>Le pin sylvestre vit en Provence à <strong>la limite chaude de son aire</strong>&nbsp;: à la Sainte-Baume, sa croissance a diminué en altitude ces dernières décennies.<cite>Vila et al. (2008), Annals of Forest Science</cite></blockquote>
+    </div>
+    <div class="takeaway"><p><strong>Pourquoi&nbsp;:</strong> le pin sylvestre est un arbre des climats frais, qui vit ici à sa limite. Quand l'été dépasse environ 16&nbsp;°C et que le sol (argileux, en pente) lui donne mal l'eau, il manque d'eau, s'affaiblit et dépérit. Nos trois méthodes et la littérature disent la même chose.</p></div>
+  </div>
+</section>
+
+<!-- ================= 2050 ================= -->
+<section class="s dark" id="2050">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">2</span>Réponse 2, les zones vulnérables</div>
+        <h2>La prédiction pour 2050</h2>
+      </div>
+      <p class="lead">Nous avons appliqué notre modèle au climat de 2041-2060. Déplacez la souris sur la carte&nbsp;: à gauche aujourd'hui, à droite 2050.</p>
+    </div>
+
+    <div class="map-tools">
+      <div class="seg" id="scSeg"><button type="button" data-s="245">2050 modéré</button><button type="button" class="on" data-s="585">2050 pessimiste</button></div>
+      <div class="seg" id="viewSeg"><button type="button" class="on" data-v="p">Niveau de risque</button><button type="button" data-v="d">Ce qui change</button></div>
+    </div>
+    <div class="map tall" id="mapSwipe" aria-label="Carte comparant le risque aujourd'hui et en 2050"></div>
+    <div class="legend" id="swipeLegend"></div>
+
+    <div class="grid2" style="margin-top:56px">
+      <div>
+        <h3 style="color:#fff">Le climat change</h3>
+        <p>Moyennes sur nos pinèdes, d'après le modèle climatique IPSL-CM6A-LR.</p>
+        <div class="tbl-scroll" style="background:#22322A;border-color:#33463B">
+        <table class="tbl" style="color:#E9EEE8">
+          <thead><tr><th style="background:#1d2b24;color:#B9C7BD">Facteur</th><th style="background:#1d2b24;color:#B9C7BD">Aujourd'hui</th><th style="background:#1d2b24;color:#B9C7BD">2050 modéré</th><th style="background:#1d2b24;color:#B9C7BD">2050 pessimiste</th></tr></thead>
+          <tbody>
+            <tr><td>Chaleur de l'été</td><td>17,1&nbsp;°C</td><td>20,2&nbsp;°C</td><td>20,9&nbsp;°C</td></tr>
+            <tr><td>Pluie de l'année</td><td>916&nbsp;mm</td><td>863&nbsp;mm</td><td>862&nbsp;mm</td></tr>
+            <tr><td>Pluie de l'été</td><td>145&nbsp;mm</td><td>153&nbsp;mm</td><td>143&nbsp;mm</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small" style="margin-top:10px">+3 à +4&nbsp;°C en été&nbsp;: presque toutes les pinèdes passent au-dessus du seuil de 16&nbsp;°C.</p>
+      </div>
+      <div>
+        <h3 style="color:#fff">Surfaces par niveau de risque</h3>
+        <div class="chart-box"><canvas id="chRisk" aria-label="Surfaces de pinède par niveau de risque"></canvas></div>
+      </div>
+    </div>
+
+    <h3 style="margin:56px 0 12px;color:#fff">La pinède saine aujourd'hui, mais en risque fort demain</h3>
+    <div class="compare3">
+      <div style="--c:#7FD0AE"><div class="h">Aujourd'hui</div><b>3&nbsp;000 ha</b><span>de pinède saine en risque fort</span></div>
+      <div style="--c:#F0C27A"><div class="h">2050 modéré</div><b>11 900&nbsp;ha</b><span>soit 4 fois plus</span></div>
+      <div style="--c:#E0715A"><div class="h">2050 pessimiste</div><b>16 100&nbsp;ha</b><span>soit plus de 5 fois plus</span></div>
+    </div>
+    <div class="grid2">
+      <div class="note" style="color:#C9D4CB"><p><strong>Le risque se déplace vers l'est et le centre.</strong> Aujourd'hui, il est concentré à l'ouest. En 2050, il s'étend vers le centre et l'est&nbsp;: vallées de l'Estéron, de la Vésubie, de la Tinée et de la Roya, jusqu'ici plus fraîches. La probabilité moyenne de dépérir augmente de +0,15 (modéré) à +0,20 (pessimiste).</p></div>
+      <div class="note" style="color:#C9D4CB"><p><strong>Pourquoi le «&nbsp;très fort&nbsp;» diminue un peu&nbsp;:</strong> en 2050, le modèle rencontre des climats plus chauds que tous ceux qu'il a vus. Il reste alors prudent et classe plutôt en «&nbsp;fort&nbsp;». Le message principal ne change pas&nbsp;: le risque s'étend largement.</p></div>
+    </div>
+    <div class="takeaway"><p>D'ici 2050, la zone à risque fort ou très fort passe d'environ 8 200&nbsp;ha à 13 200&nbsp;ha (modéré) ou 19 200&nbsp;ha (pessimiste). <strong>Les pinèdes encore saines de l'est et du centre sont celles où il faut anticiper.</strong></p></div>
+  </div>
+</section>
+
+<!-- ================= VOLUMES ================= -->
+<section class="s" id="volumes">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">3</span>Réponse 3, les volumes de bois</div>
+        <h2>Combien de bois est en jeu</h2>
+      </div>
+      <p class="lead">Nous avons croisé nos mailles avec <strong>FORMS</strong>, une carte du volume de bois de toute la France à 30&nbsp;m, produite à partir de satellites et des placettes de l'Inventaire forestier national (Schwartz et al., 2023).</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>5,8&nbsp;Mm³</b><span>de bois de pin sylvestre sur pied (Mm³ = million de m³)</span></div>
+      <div class="stat"><b>0,63&nbsp;Mm³</b><span>déjà dans des mailles touchées (11&nbsp;%)</span></div>
+      <div class="stat"><b>1,35&nbsp;Mm³</b><span>sains aujourd'hui, en risque fort en 2050 (modéré)</span></div>
+      <div class="stat"><b>1,94&nbsp;Mm³</b><span>sains aujourd'hui, en risque fort en 2050 (pessimiste)</span></div>
+    </div>
+
+    <div class="split">
+      <div>
+        <h3>Comment nous avons calculé</h3>
+        <ol>
+          <li>Moyenne du volume FORMS (m³ par hectare) sur chaque maille de 90&nbsp;m, après vérification de la projection.</li>
+          <li>Multiplication par la surface de la maille (0,81&nbsp;ha) et par sa part de pin.</li>
+          <li>Somme par état (sain, touché) et par niveau de risque en 2050, puis par commune.</li>
+        </ol>
+        <p>Notre total de 5,8&nbsp;Mm³ est cohérent avec les <strong>7&nbsp;Mm³</strong> annoncés dans la fiche du défi&nbsp;: nous ne comptons que les mailles couvertes au moins à moitié de pin, sans les zones brûlées. C'est donc une estimation prudente.</p>
+        <div class="takeaway" style="margin-top:20px"><p>Le volume menacé en 2050 est <strong>2 à 3 fois plus grand</strong> que le volume déjà touché. Agir dès maintenant peut protéger ou valoriser jusqu'à 1,9 million de m³ de bois.</p></div>
+      </div>
+      <div>
+        <div class="map-tools"><span class="small">Les 12 communes avec le plus de bois menacé&nbsp;:</span>
+          <div class="seg" id="volSeg"><button type="button" data-s="245">Modéré</button><button type="button" class="on" data-s="585">Pessimiste</button></div></div>
+        <div class="chart-box lg"><canvas id="chVol" aria-label="Volume de bois touché et menacé par commune"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DÉCIDER ================= -->
+<section class="s alt" id="decider">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">B</span>L'outil d'aide à la décision</div>
+        <h2>Où agir en premier, commune par commune</h2>
+      </div>
+      <p class="lead">104 communes ont du pin sylvestre. Survolez une commune pour voir sa fiche, ou cherchez-la dans le tableau. Changez l'indicateur pour colorer la carte autrement.</p>
+    </div>
+
+    <div class="map-tools">
+      <div class="seg" id="indSeg">
+        <button type="button" class="on" data-i="prio">Priorité</button>
+        <button type="button" data-i="part">Part en risque fort 2050</button>
+        <button type="button" data-i="vm">Bois menacé 2050</button>
+        <button type="button" data-i="dep">Dépérissement observé</button>
+      </div>
+      <label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="chkSect"> Afficher les carrés de 5&nbsp;km</label>
+    </div>
+    <div class="decide">
+      <div>
+        <div class="map tall" id="mapDec" aria-label="Carte des priorités par commune"></div>
+        <div class="legend" id="decLegend"></div>
+      </div>
+      <div>
+        <div class="prio-cards">
+          <div class="prio-card r"><b>62</b><div><h4>Anticiper le renouvellement</h4><p>Préparer la relève avec des essences adaptées à la chaleur (chêne pubescent, pins plus méditerranéens…), en priorité sur les pinèdes encore saines.</p></div></div>
+          <div class="prio-card o"><b>25</b><div><h4>Adapter la gestion</h4><p>Éclaircir pour limiter la concurrence pour l'eau, favoriser le mélange d'essences, récolter le bois touché tant qu'il a de la valeur.</p></div></div>
+          <div class="prio-card g"><b>17</b><div><h4>Surveiller</h4><p>Suivre chaque année par satellite avec FORDEAD&nbsp;; intervenir sur les foyers observés.</p></div></div>
+        </div>
+        <p class="small" style="margin-top:12px">Les 62 communes à anticiper portent 1,25&nbsp;Mm³ de bois sain menacé en 2050 (scénario pessimiste). Une commune avec peu de pin peut être en rouge&nbsp;: regardez aussi la surface de pinède dans sa fiche.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:48px 0 12px">Le tableau des communes</h3>
+    <input class="search" id="search" type="search" placeholder="Chercher une commune (ex. Guillaumes)" aria-label="Chercher une commune">
+    <div class="tbl-scroll tbl-comm">
+      <table class="tbl" id="tblComm">
+        <thead><tr>
+          <th data-k="nom">Commune</th><th data-k="prio">Priorité</th><th data-k="pin">Pinède (ha)</th><th data-k="dep">Dépérissant (ha)</th><th data-k="part">Risque fort 2050 (%)</th><th data-k="sm_585">Sain → risque fort 2050 (ha)</th><th data-k="vm_585">Bois menacé 2050 (m³)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:8px">Cliquez sur un titre de colonne pour trier, sur une ligne pour voir la commune sur la carte. Valeurs 2050 pour le scénario pessimiste. <a href="data/aide_decision_communes.csv" download>Télécharger le tableau complet (CSV)</a>.</p>
+  </div>
+</section>
+
+<!-- ================= FIABILITÉ ================= -->
+<section class="s" id="fiabilite">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">C</span>Peut-on faire confiance aux résultats&nbsp;?</div>
+        <h2>Un modèle vérifié honnêtement</h2>
+      </div>
+      <p class="lead">Nous avons testé notre modèle de la façon la plus exigeante possible&nbsp;: sur des zones qu'il n'avait jamais vues.</p>
+    </div>
+    <div class="grid3">
+      <div class="panel"><h3 class="bignum">0,72</h3><p>Note AUC moyenne sur 5 tests par blocs de 10&nbsp;km. Le modèle distingue bien mieux que le hasard (0,5) les pinèdes touchées des saines, même loin des zones d'apprentissage.</p></div>
+      <div class="panel"><h3 class="bignum">+0,09</h3><p>D'avance sur la régression logistique (0,63). La forêt aléatoire capte les seuils et les combinaisons de facteurs, ce que le modèle simple ne sait pas faire.</p></div>
+      <div class="panel"><h3 class="bignum">6 variantes</h3><p>Autre algorithme, plus de facteurs, données filtrées… Une variante semblait atteindre 0,78, mais son test était plus facile. Testée dans les mêmes conditions, elle faisait 0,715 contre 0,716&nbsp;: <strong>notre modèle de départ était déjà le bon choix</strong>.</p></div>
+    </div>
+
+    <h3 style="margin:56px 0 12px">Nos pistes pour aller encore plus loin</h3>
+    <div class="grid2">
+      <ul>
+        <li><strong>Une meilleure carte de la réserve en eau.</strong> Elle compte peu dans notre modèle, sans doute parce que la carte nationale à 90&nbsp;m est trop générale pour les sols caillouteux de montagne. Des mesures locales pourraient révéler un rôle plus fort.</li>
+        <li><strong>Une vérification sur le terrain</strong> de quelques foyers, notamment sur les versants nord, où l'ombre peut gêner la détection par satellite.</li>
+      </ul>
+      <ul>
+        <li><strong>Plus de modèles climatiques.</strong> Nous en avons utilisé un&nbsp;; en combiner plusieurs donnerait une fourchette pour 2050.</li>
+        <li><strong>Le suivi dans le temps.</strong> En relançant FORDEAD chaque année, notre chaîne de traitement peut mettre à jour la carte automatiquement.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APPORTS ================= -->
+<section class="s dark" id="apports">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">✓</span>Ce que notre projet apporte</div>
+        <h2>Un outil concret pour anticiper au lieu de subir</h2>
+      </div>
+      <p class="lead">En 48 heures, nous avons transformé des données dispersées en réponses claires et en un outil prêt à servir aux Communes forestières.</p>
+    </div>
+    <div class="gains">
+      <div class="gain"><h3>On sait pourquoi</h3><p>Le rôle de l'été chaud et des sols argileux est démontré par trois méthodes et confirmé par la recherche. Les gestionnaires peuvent expliquer le phénomène aux élus et aux habitants.</p></div>
+      <div class="gain"><h3>On sait où agir</h3><p>Une priorité pour chacune des 104 communes, et une carte à 90&nbsp;m pour descendre jusqu'à la parcelle. Les moyens vont là où ils comptent le plus.</p></div>
+      <div class="gain"><h3>On voit 2050 dès aujourd'hui</h3><p>Repérer les pinèdes saines qui seront menacées laisse 25 ans pour préparer le renouvellement avec des essences adaptées, au lieu de subir des coupes d'urgence.</p></div>
+      <div class="gain"><h3>On chiffre l'enjeu</h3><p>5,8&nbsp;Mm³ sur pied, 0,63 déjà touché, jusqu'à 1,9 menacé&nbsp;: des chiffres pour planifier les récoltes, la filière bois et les budgets.</p></div>
+      <div class="gain"><h3>La méthode est réutilisable</h3><p>Le même programme peut être relancé chaque année, pour d'autres essences (sapin, épicéa) ou d'autres départements de la région.</p></div>
+      <div class="gain"><h3>Tout est ouvert et explicable</h3><p>Données publiques, code Python, modèle explicable, cartes interactives&nbsp;: chacun peut vérifier, comprendre et améliorer.</p></div>
+    </div>
+    <div class="takeaway"><p>Notre travail montre que <strong>les données ouvertes sur le sol, le relief et le climat peuvent vraiment «&nbsp;parler&nbsp;»</strong>&nbsp;: elles expliquent le dépérissement d'aujourd'hui et éclairent les choix forestiers de demain.</p></div>
+  </div>
+</section>
+
+<!-- ================= IA ET SOURCES ================= -->
+<section class="s" id="sources">
+  <div class="wrap">
+    <div class="s-head">
+      <div>
+        <div class="s-q"><span class="tag">i</span>Transparence</div>
+        <h2>Notre usage de l'IA, et nos sources</h2>
+      </div>
+      <p class="lead">Nous avons utilisé une IA générative comme assistant, et nous avons vérifié chacun de ses apports.</p>
+    </div>
+    <div class="ia">
+      <div class="panel">
+        <h3>Ce que l'IA (Claude, d'Anthropic) a fait</h3>
+        <ul>
+          <li>Aider à découper le défi en étapes et à organiser le travail de l'équipe.</li>
+          <li>Écrire le code Python (Google Colab, Google Earth Engine, scikit-learn, SHAP).</li>
+          <li>Expliquer les méthodes (forêt aléatoire, validation spatiale, SHAP).</li>
+          <li>Construire ce site à partir de nos résultats.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Ce que nous avons vérifié et décidé</h3>
+        <ul>
+          <li>Nous avons lancé tout le code nous-mêmes, sur nos données, et contrôlé les projections de chaque couche.</li>
+          <li>Nous avons repéré un score trop optimiste (0,78) et refusé de le garder après un test équitable.</li>
+          <li>Nous avons corrigé les noms de communes et vérifié la cohérence des volumes avec la fiche du défi.</li>
+          <li>Nous avons vérifié chaque référence bibliographique ci-dessous.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin:56px 0 16px">Références</h3>
+    <ul class="refs">
+      <li>Allen C.D. et al. (2010). A global overview of drought and heat-induced tree mortality reveals emerging climate change risks for forests. <em>Forest Ecology and Management</em>, 259(4), 660-684.</li>
+      <li>Beven K.J., Kirkby M.J. (1979). A physically based, variable contributing area model of basin hydrology. <em>Hydrological Sciences Bulletin</em>, 24(1), 43-69.</li>
+      <li>Boucher O. et al. (2020). Presentation and evaluation of the IPSL-CM6A-LR climate model. <em>Journal of Advances in Modeling Earth Systems</em>, 12.</li>
+      <li>Breiman L. (2001). Random Forests. <em>Machine Learning</em>, 45, 5-32.</li>
+      <li>Dutrieux R., Ose K., de Boissieu F., Féret J.-B. (2024). fordead&nbsp;: a python package for vegetation anomalies detection from Sentinel-2 images. INRAE, UMR TETIS. doi:10.5281/zenodo.12802456</li>
+      <li>EFFIS, European Forest Fire Information System, surfaces brûlées 2008-2026. Commission européenne, JRC.</li>
+      <li>Fick S.E., Hijmans R.J. (2017). WorldClim 2&nbsp;: new 1-km spatial resolution climate surfaces for global land areas. <em>International Journal of Climatology</em>, 37(12), 4302-4315.</li>
+      <li>Fisher A., Rudin C., Dominici F. (2019). All models are wrong, but many are useful. <em>Journal of Machine Learning Research</em>, 20(177), 1-81.</li>
+      <li>Friedman J.H. (2001). Greedy function approximation&nbsp;: a gradient boosting machine. <em>Annals of Statistics</em>, 29(5), 1189-1232.</li>
+      <li>IGN. BD Forêt version 2.</li>
+      <li>Lundberg S.M., Lee S.-I. (2017). A unified approach to interpreting model predictions. <em>Advances in Neural Information Processing Systems</em>, 30.</li>
+      <li>Lundberg S.M. et al. (2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>, 2, 56-67.</li>
+      <li>O'Neill B.C. et al. (2016). The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. <em>Geoscientific Model Development</em>, 9, 3461-3482.</li>
+      <li>Rigling A. et al. (2013). Driving factors of a vegetation shift from Scots pine to pubescent oak in dry Alpine forests. <em>Global Change Biology</em>, 19(1), 229-240.</li>
+      <li>Roberts D.R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <em>Ecography</em>, 40, 913-929.</li>
+      <li>Román Dobarco M. et al. (2019). <em>Geoderma</em>. doi:10.1016/j.geoderma.2019.02.036. Cartes nationales des propriétés des sols à 90&nbsp;m (texture, éléments grossiers, réserve en eau), INRAE InfoSol.</li>
+      <li>Schwartz M. et al. (2023). FORMS&nbsp;: Forest Multiple Source height, wood volume, and biomass maps in France at 10 to 30&nbsp;m resolution. <em>Earth System Science Data</em>, 15, 4927-4945.</li>
+      <li>Thabeet A. et al. (2009). Response of <em>Pinus sylvestris</em> L. to recent climatic events in the French Mediterranean region. <em>Trees</em>, 23(4), 843-853.</li>
+      <li>Vila B. et al. (2008). Has global change induced divergent trends in radial growth of <em>Pinus sylvestris</em> and <em>Pinus halepensis</em> at their bioclimatic limit&nbsp;? The example of the Sainte-Baume forest. <em>Annals of Forest Science</em>, 65(7).</li>
+      <li>Yamazaki D. et al. (2019). MERIT Hydro&nbsp;: a high-resolution global hydrography map. <em>Water Resources Research</em>, 55, 5053-5073.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2>L'équipe</h2>
+    <p style="margin-top:10px">Master GMS, Aix-en-Provence. Hackathon Geodatalab 2026 organisé par le CRIGE PACA, défi 1 des Communes forestières.</p>
+    <div class="team">
+      <span>BOUKHARI Moundir</span><span>BENARBA Abdelbaki</span><span>DAHDOUH Haroun</span><span>ABID Sofia</span><span>TITI Achour Iyes</span><span>AISSANI Mylene</span><span>DIOUF Ndeye mama</span><span>BOKO Lucia</span>
+    </div>
+    <p class="small" style="margin-top:36px;color:#8FA195">Fond de carte&nbsp;: Esri World Imagery. Données&nbsp;: IGN, INRAE, EFFIS, WorldClim, IPSL, FORMS, Copernicus.</p>
+  </div>
+</footer>
+
+<div class="present-ui" id="presentUi"><span id="presentPos">1 / 11</span><button type="button" id="pPrev" aria-label="Section précédente">‹</button><button type="button" id="pNext" aria-label="Section suivante">›</button><button type="button" id="pExit" aria-label="Quitter le mode présentation">×</button></div>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/chart.js"></script>
+<script src="data/limite.js"></script>
+<script src="data/communes.js"></script>
+<script src="data/secteurs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
