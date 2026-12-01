@@ -30,4 +30,4 @@ Il présente :
 
 ## Équipe
 
-BOUKHARI Moundir, BENARBA Abdelbaki, DAHDOUH Haroun, ABID Sofia, TITI Achour Iyes, AISSANI Mylene, DIOUF Ndeye mama, BOKO Lucia.
+BOUKHARI Moundir, BENARBA Abdelbaki, DAHDOUH Haroun, ABID Sofia, TITI Achour Lyes, AISSANI Mylene, DIOUF Ndeye mama, BOKO Lucia.
