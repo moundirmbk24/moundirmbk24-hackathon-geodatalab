@@ -454,7 +454,8 @@
   function showInfo(p) {
     const d = document.getElementById("decInfo"); if (!d) return;
     if (!p.prio) { d.innerHTML = `<h4>${p.nom}</h4><div class="empty">Pas de pinède de pin sylvestre étudiée dans cette commune.</div>`; return; }
-    d.innerHTML = `<h4>${p.nom}</h4><div class="prio ${p.prio}" style="margin-bottom:6px"><i></i>${PRIO[p.prio][1]}</div>
+    const note = p.pin < 50 ? `<div class="small" style="margin:4px 0 6px">Petite pinède (moins de 50 ha)${p.dep >= 0.9 * p.pin ? ", déjà presque entièrement touchée" : ""} : à confirmer sur le terrain.</div>` : "";
+    d.innerHTML = `<h4>${p.nom}</h4><div class="prio ${p.prio}" style="margin-bottom:6px"><i></i>${PRIO[p.prio][1]}</div>${note}
       <div class="row"><span>Pinède</span><b>${fmt(p.pin)} ha</b></div>
       <div class="row"><span>Dépérissant observé</span><b>${fmt(p.dep)} ha</b></div>
       <div class="row"><span>Risque fort aujourd'hui</span><b>${fmt(p.fort_now)} ha</b></div>
@@ -474,7 +475,7 @@
     function render() {
       const list = rows.filter(p => p.nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q))
         .sort((a, b) => { let x = a[key], y = b[key]; if (key === "prio") { x = order[x]; y = order[y]; } if (key === "nom") return asc ? x.localeCompare(y, "fr") : y.localeCompare(x, "fr"); x = x ?? -1; y = y ?? -1; return asc ? x - y : y - x; });
-      tb.innerHTML = list.map(p => `<tr data-code="${p.code}"><td>${p.nom}</td><td><span class="prio ${p.prio}"><i></i>${PRIO[p.prio][1]}</span></td><td>${fmt(p.pin)}</td><td>${fmt(p.dep)}</td><td>${fmt(p.part)}</td><td>${fmt(p.sm_585)}</td><td>${fmt(p.vm_585)}</td></tr>`).join("");
+      tb.innerHTML = list.map(p => `<tr data-code="${p.code}"><td>${p.nom}${p.pin < 50 ? ' <span class="tiny" title="Moins de 50 ha de pinède : résultat à confirmer sur le terrain">petite pinède</span>' : ""}</td><td><span class="prio ${p.prio}"><i></i>${PRIO[p.prio][1]}</span></td><td>${fmt(p.pin)}</td><td>${fmt(p.dep)}</td><td>${fmt(p.part)}</td><td>${fmt(p.sm_585)}</td><td>${fmt(p.vm_585)}</td></tr>`).join("");
       $$("#tblComm th").forEach(th => { th.textContent = th.textContent.replace(/ [▲▼]$/, ""); if (th.dataset.k === key) th.textContent += asc ? " ▲" : " ▼"; });
     }
     $$("#tblComm th").forEach(th => th.addEventListener("click", () => { if (key === th.dataset.k) asc = !asc; else { key = th.dataset.k; asc = key === "nom" || key === "prio"; } render(); }));

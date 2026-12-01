@@ -342,3 +342,4 @@ html.present{scroll-snap-type:y proximity}
 
 .panel .bignum{font-size:2.6rem;font-weight:800;color:var(--pine-dk);margin-bottom:.3em}
 .tbl-comm .prio{white-space:nowrap}
+.tiny{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);font-size:.72rem;font-weight:400;color:var(--ink-2);white-space:nowrap}
