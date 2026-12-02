@@ -254,7 +254,7 @@ section.s.dark .stat span{color:#B9C7BD}
 .bill .line .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .bill .total{font-family:var(--f-disp);font-weight:800;font-size:1.2rem;border-bottom:0;border-top:2px solid var(--ink);margin-top:4px;padding-top:10px}
 
-.lit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .lit blockquote{margin:0;padding:18px 20px;background:#fff;border-radius:var(--r-md);border:1px solid var(--line);font-size:.95rem}
 .lit blockquote cite{display:block;margin-top:8px;font-style:normal;font-size:.84rem;color:var(--pine-dk);font-weight:600}
 

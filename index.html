@@ -212,10 +212,10 @@
           <table class="tbl">
             <thead><tr><th>Famille</th><th>Ce que nous avons mesuré</th><th>Source et finesse</th><th>Réglage choisi</th></tr></thead>
             <tbody>
-              <tr><td>Sol</td><td>Réserve en eau du sol (l'eau qu'il peut stocker pour les racines), argile, limon, cailloux</td><td>Cartes des sols INRAE, 90&nbsp;m (Román Dobarco et al., 2019)</td><td>Texture prise entre 15 et 30&nbsp;cm de profondeur, là où se trouvent beaucoup de racines&nbsp;; réserve en eau sur 2&nbsp;m, cailloux déduits</td></tr>
-              <tr><td>Relief</td><td>Pente, versant nord ou sud, zones où l'eau s'accumule (indice d'humidité de Beven et Kirkby, 1979)</td><td>Modèle de terrain Copernicus 30&nbsp;m et MERIT Hydro (Yamazaki et al., 2019), calculés dans Google Earth Engine</td><td>Moyenne sur la maille&nbsp;; l'altitude est volontairement exclue (voir étape 8)</td></tr>
+              <tr><td>Sol</td><td>Réserve en eau du sol (l'eau qu'il peut stocker pour les racines), argile, limon, cailloux</td><td>Cartes des sols INRAE, 90&nbsp;m</td><td>Texture prise entre 15 et 30&nbsp;cm de profondeur, là où se trouvent beaucoup de racines&nbsp;; réserve en eau sur 2&nbsp;m, cailloux déduits</td></tr>
+              <tr><td>Relief</td><td>Pente, versant nord ou sud, zones où l'eau s'accumule (indice d'humidité topographique)</td><td>Modèle de terrain Copernicus 30&nbsp;m et MERIT Hydro, calculés dans Google Earth Engine</td><td>Moyenne sur la maille&nbsp;; l'altitude est volontairement exclue (voir étape 8)</td></tr>
               <tr><td>Climat</td><td>Chaleur de l'été, pluie de l'été, pluie de l'année, contraste des pluies entre saisons</td><td>WorldClim 2.1, 1&nbsp;km (Fick et Hijmans, 2017)</td><td>Moyennes 1970-2000&nbsp;; bords côtiers complétés par les valeurs voisines</td></tr>
-              <tr><td>2050</td><td>Les mêmes variables de climat, pour 2041-2060</td><td>Modèle climatique IPSL-CM6A-LR (Boucher et al., 2020)</td><td>Deux scénarios du GIEC&nbsp;: modéré (SSP2-4.5) et pessimiste (SSP5-8.5)</td></tr>
+              <tr><td>2050</td><td>Les mêmes variables de climat, pour 2041-2060</td><td>Modèle climatique IPSL-CM6A-LR</td><td>Deux scénarios du GIEC&nbsp;: modéré (SSP2-4.5) et pessimiste (SSP5-8.5)</td></tr>
             </tbody>
           </table>
           </div>
@@ -285,8 +285,8 @@
           <h3>Comprendre le pourquoi</h3>
           <p>Un bon score ne suffit pas&nbsp;: il faut savoir <strong>sur quoi</strong> le modèle s'appuie. Nous avons utilisé trois méthodes complémentaires, détaillées dans la partie <a href="#pourquoi">Pourquoi</a>&nbsp;:</p>
           <ul>
-            <li><strong>Le classement des facteurs</strong>&nbsp;: on mélange un facteur au hasard et on regarde de combien le modèle se trompe en plus (Fisher et al., 2019).</li>
-            <li><strong>Les courbes de réponse</strong>&nbsp;: on fait varier un seul facteur et on regarde comment le risque évolue (Friedman, 2001).</li>
+            <li><strong>Le classement des facteurs</strong>&nbsp;: on mélange un facteur au hasard et on regarde de combien le modèle se trompe en plus.</li>
+            <li><strong>Les courbes de réponse</strong>&nbsp;: on fait varier un seul facteur et on regarde comment le risque évolue.</li>
             <li><strong>SHAP</strong>&nbsp;: pour chaque maille, la part de chaque facteur dans son risque (Lundberg et Lee, 2017).</li>
           </ul>
           <div class="step-why"><b>Pourquoi trois méthodes&nbsp;:</b> si elles disent la même chose, la conclusion est solide. C'est le cas pour la chaleur de l'été et l'argile.</div>
@@ -298,7 +298,7 @@
           <p>Le sol et le relief ne changent pas d'ici 2050, le climat si. Nous avons donc gardé <strong>le même sol et le même relief</strong>, remplacé <strong>seulement le climat</strong> par celui de 2041-2060, et redemandé au modèle le risque de chaque maille.</p>
           <ul>
             <li><strong>Scénario modéré (SSP2-4.5)</strong>&nbsp;: les émissions de gaz à effet de serre baissent lentement.</li>
-            <li><strong>Scénario pessimiste (SSP5-8.5)</strong>&nbsp;: les émissions continuent d'augmenter fortement (O'Neill et al., 2016).</li>
+            <li><strong>Scénario pessimiste (SSP5-8.5)</strong>&nbsp;: les émissions continuent d'augmenter fortement.</li>
           </ul>
           <div class="step-why"><b>Pourquoi nous avons retiré l'altitude&nbsp;:</b> l'altitude ne change pas en 2050, mais ce qu'elle représente (la fraîcheur) change. Si le modèle avait appris «&nbsp;en altitude, on est protégé&nbsp;», il aurait sous-estimé le risque futur. En la retirant, il raisonne directement sur la température et la pluie, qui elles évoluent.</div>
           <p style="margin-top:14px"><a href="#2050">Voir les résultats pour 2050</a></p>
@@ -410,9 +410,9 @@
     </div>
 
     <div class="methods3">
-      <div class="method"><div class="q">Quels facteurs comptent le plus&nbsp;?</div><p>On mélange les valeurs d'un facteur au hasard. Si le modèle se trompe beaucoup plus, ce facteur est important.</p><div class="ref">Importance par permutation, d'après Fisher, Rudin et Dominici (2019)</div></div>
+      <div class="method"><div class="q">Quels facteurs comptent le plus&nbsp;?</div><p>On mélange les valeurs d'un facteur au hasard. Si le modèle se trompe beaucoup plus, ce facteur est important.</p><div class="ref">Importance par permutation</div></div>
       <div class="method"><div class="q">Dans quel sens jouent-ils&nbsp;?</div><p>SHAP calcule, pour chaque maille, la part de chaque facteur dans son risque, comme on partage une addition au restaurant.</p><div class="ref">Valeurs de Shapley, d'après Lundberg et Lee (2017)</div></div>
-      <div class="method"><div class="q">Qu'est-ce qui changera en 2050&nbsp;?</div><p>On compare les parts SHAP d'aujourd'hui et de 2050&nbsp;: la différence montre ce qui fait monter le risque.</p><div class="ref">SHAP pour les forêts d'arbres, d'après Lundberg et al. (2020)</div></div>
+      <div class="method"><div class="q">Qu'est-ce qui changera en 2050&nbsp;?</div><p>On compare les parts SHAP d'aujourd'hui et de 2050&nbsp;: la différence montre ce qui fait monter le risque.</p><div class="ref">Comparaison SHAP aujourd'hui et 2050</div></div>
     </div>
 
     <div class="grid2">
@@ -426,7 +426,7 @@
         <h3>2. SHAP&nbsp;: la part de chaque facteur</h3>
         <p><strong>D'après Lundberg et Lee (2017)</strong>, SHAP part du risque moyen de toutes les mailles et répartit l'écart de chaque maille entre ses facteurs, de façon équitable. Les parts s'additionnent exactement. Exemple pour une maille fictive, pour comprendre le principe&nbsp;:</p>
         <div class="bill" id="bill"></div>
-        <p class="small" style="margin-top:8px">Exemple illustratif construit pour expliquer la méthode. Les vraies valeurs, pour les 61 944 mailles, sont dans la figure ci-dessous.</p>
+        <p class="small" style="margin-top:8px">Exemple illustratif construit pour expliquer la méthode. Les vraies valeurs sont dans la figure ci-dessous, calculée sur 2&nbsp;000 mailles tirées au hasard.</p>
       </div>
     </div>
 
@@ -435,7 +435,7 @@
       <div class="grid2" style="margin-top:16px;align-items:center">
         <img src="img/4_shap_resume.png" alt="Figure SHAP : contribution de chaque facteur au risque pour toutes les mailles" loading="lazy">
         <div>
-          <p>Chaque point est une maille. <strong>À droite</strong> du trait, le facteur augmente son risque&nbsp;; <strong>à gauche</strong>, il le diminue. <strong>Rouge</strong> = valeur élevée du facteur, <strong>bleu</strong> = valeur faible.</p>
+          <p>La figure est calculée sur un échantillon de 2&nbsp;000 mailles tirées au hasard, ce qui suffit à voir les tendances. Chaque point est une maille. <strong>À droite</strong> du trait, le facteur augmente son risque&nbsp;; <strong>à gauche</strong>, il le diminue. <strong>Rouge</strong> = valeur élevée du facteur, <strong>bleu</strong> = valeur faible.</p>
           <ul>
             <li><strong>Chaleur de l'été</strong>&nbsp;: les points rouges (étés chauds) sont à droite, donc la chaleur augmente le risque.</li>
             <li><strong>Argile</strong>&nbsp;: rouge à droite, donc beaucoup d'argile augmente le risque.</li>
@@ -450,7 +450,7 @@
     <div class="grid2" style="align-items:center">
       <div class="chart-box"><canvas id="chShap50" aria-label="Contribution de chaque facteur à la hausse du risque en 2050"></canvas></div>
       <div>
-        <p>En comparant SHAP aujourd'hui et en 2050 (scénario pessimiste), une seule barre domine&nbsp;: <strong>la chaleur de l'été explique à elle seule environ les deux tiers de la hausse du risque</strong>. Viennent ensuite la baisse des pluies de l'année et de l'été.</p>
+        <p>En comparant SHAP aujourd'hui et en 2050 (scénario pessimiste), sur 1&nbsp;500 mailles saines tirées au hasard, une seule barre domine&nbsp;: <strong>la chaleur de l'été explique à elle seule environ les deux tiers de la hausse du risque</strong>. Viennent ensuite la baisse des pluies de l'année et de l'été.</p>
         <p>C'est logique&nbsp;: le sol et le relief restent les mêmes, mais un sol argileux qui suffisait par un été à 17&nbsp;°C ne suffit plus par un été à 21&nbsp;°C.</p>
       </div>
     </div>
@@ -460,7 +460,6 @@
       <blockquote>Une synthèse mondiale montre que la <strong>sécheresse et la chaleur</strong> provoquent des mortalités d'arbres sur tous les continents, et que ce risque augmente avec le réchauffement.<cite>Allen et al. (2010), Forest Ecology and Management</cite></blockquote>
       <blockquote>Dans le Valais suisse, vallée alpine sèche, la mortalité du pin sylvestre est liée surtout à la <strong>sécheresse</strong>, au relief et à la structure des peuplements&nbsp;; elle est la plus forte <strong>en dessous de 1&nbsp;000 m</strong>, où le chêne pubescent prend sa place.<cite>Rigling et al. (2013), Global Change Biology</cite></blockquote>
       <blockquote>En région méditerranéenne française, les étés de <strong>canicule et de sécheresse 2003-2005</strong> ont fortement réduit la croissance, le feuillage et la production de cônes du pin sylvestre.<cite>Thabeet et al. (2009), Trees</cite></blockquote>
-      <blockquote>Le pin sylvestre vit en Provence à <strong>la limite chaude de son aire</strong>&nbsp;: à la Sainte-Baume, sa croissance a diminué en altitude ces dernières décennies.<cite>Vila et al. (2008), Annals of Forest Science</cite></blockquote>
     </div>
     <div class="takeaway"><p><strong>Pourquoi&nbsp;:</strong> le pin sylvestre est un arbre des climats frais, qui vit ici à sa limite. Quand l'été dépasse environ 16&nbsp;°C et que le sol (argileux, en pente) lui donne mal l'eau, il manque d'eau, s'affaiblit et dépérit. Nos trois méthodes et la littérature disent la même chose.</p></div>
   </div>
@@ -693,25 +692,14 @@
     <h3 style="margin:56px 0 16px">Références</h3>
     <ul class="refs">
       <li>Allen C.D. et al. (2010). A global overview of drought and heat-induced tree mortality reveals emerging climate change risks for forests. <em>Forest Ecology and Management</em>, 259(4), 660-684.</li>
-      <li>Beven K.J., Kirkby M.J. (1979). A physically based, variable contributing area model of basin hydrology. <em>Hydrological Sciences Bulletin</em>, 24(1), 43-69.</li>
-      <li>Boucher O. et al. (2020). Presentation and evaluation of the IPSL-CM6A-LR climate model. <em>Journal of Advances in Modeling Earth Systems</em>, 12.</li>
       <li>Breiman L. (2001). Random Forests. <em>Machine Learning</em>, 45, 5-32.</li>
       <li>Dutrieux R., Ose K., de Boissieu F., Féret J.-B. (2024). fordead&nbsp;: a python package for vegetation anomalies detection from Sentinel-2 images. INRAE, UMR TETIS. doi:10.5281/zenodo.12802456</li>
-      <li>EFFIS, European Forest Fire Information System, surfaces brûlées 2008-2026. Commission européenne, JRC.</li>
       <li>Fick S.E., Hijmans R.J. (2017). WorldClim 2&nbsp;: new 1-km spatial resolution climate surfaces for global land areas. <em>International Journal of Climatology</em>, 37(12), 4302-4315.</li>
-      <li>Fisher A., Rudin C., Dominici F. (2019). All models are wrong, but many are useful. <em>Journal of Machine Learning Research</em>, 20(177), 1-81.</li>
-      <li>Friedman J.H. (2001). Greedy function approximation&nbsp;: a gradient boosting machine. <em>Annals of Statistics</em>, 29(5), 1189-1232.</li>
-      <li>IGN. BD Forêt version 2.</li>
       <li>Lundberg S.M., Lee S.-I. (2017). A unified approach to interpreting model predictions. <em>Advances in Neural Information Processing Systems</em>, 30.</li>
-      <li>Lundberg S.M. et al. (2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>, 2, 56-67.</li>
-      <li>O'Neill B.C. et al. (2016). The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6. <em>Geoscientific Model Development</em>, 9, 3461-3482.</li>
       <li>Rigling A. et al. (2013). Driving factors of a vegetation shift from Scots pine to pubescent oak in dry Alpine forests. <em>Global Change Biology</em>, 19(1), 229-240.</li>
       <li>Roberts D.R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <em>Ecography</em>, 40, 913-929.</li>
-      <li>Román Dobarco M. et al. (2019). <em>Geoderma</em>. doi:10.1016/j.geoderma.2019.02.036. Cartes nationales des propriétés des sols à 90&nbsp;m (texture, éléments grossiers, réserve en eau), INRAE InfoSol.</li>
       <li>Schwartz M. et al. (2023). FORMS&nbsp;: Forest Multiple Source height, wood volume, and biomass maps in France at 10 to 30&nbsp;m resolution. <em>Earth System Science Data</em>, 15, 4927-4945.</li>
       <li>Thabeet A. et al. (2009). Response of <em>Pinus sylvestris</em> L. to recent climatic events in the French Mediterranean region. <em>Trees</em>, 23(4), 843-853.</li>
-      <li>Vila B. et al. (2008). Has global change induced divergent trends in radial growth of <em>Pinus sylvestris</em> and <em>Pinus halepensis</em> at their bioclimatic limit&nbsp;? The example of the Sainte-Baume forest. <em>Annals of Forest Science</em>, 65(7).</li>
-      <li>Yamazaki D. et al. (2019). MERIT Hydro&nbsp;: a high-resolution global hydrography map. <em>Water Resources Research</em>, 55, 5053-5073.</li>
     </ul>
   </div>
 </section>
