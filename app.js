@@ -191,7 +191,7 @@
   const grid = { color: "rgba(23,36,29,.08)" };
 
   function lazyChart(id, make) {
-    const el = document.getElementById(id); let done = false;
+    const el = document.getElementById(id); if (!el) return; let done = false;
     const io = new IntersectionObserver(es => { if (!done && es[0].isIntersecting) { done = true; make(el); io.disconnect(); } }, { rootMargin: "200px" });
     io.observe(el);
   }
@@ -326,7 +326,7 @@
 
   /* ---------------- carte observée ---------------- */
   function lazyMap(id, make) {
-    const el = document.getElementById(id); let done = false;
+    const el = document.getElementById(id); if (!el) return; let done = false;
     const io = new IntersectionObserver(es => { if (!done && es[0].isIntersecting) { done = true; make(); io.disconnect(); } }, { rootMargin: "300px" });
     io.observe(el);
   }
