@@ -426,25 +426,10 @@
         <h3>2. SHAP&nbsp;: la part de chaque facteur</h3>
         <p><strong>D'après Lundberg et Lee (2017)</strong>, SHAP part du risque moyen de toutes les mailles et répartit l'écart de chaque maille entre ses facteurs, de façon équitable. Les parts s'additionnent exactement. Exemple pour une maille fictive, pour comprendre le principe&nbsp;:</p>
         <div class="bill" id="bill"></div>
-        <p class="small" style="margin-top:8px">Exemple illustratif construit pour expliquer la méthode. Les vraies valeurs sont dans la figure ci-dessous, calculée sur 2&nbsp;000 mailles tirées au hasard.</p>
+        <p style="margin-top:14px">Sur 2&nbsp;000 mailles réelles tirées au hasard, SHAP montre que <strong>les étés chauds et les sols argileux font monter le risque</strong>, que les pluies très saisonnières le font baisser, et que la pente et le versant jouent un rôle plus faible.</p>
+        <p class="small" style="margin-top:8px">Exemple illustratif construit pour expliquer la méthode.</p>
       </div>
     </div>
-
-    <details class="panel" style="margin-top:28px">
-      <summary style="cursor:pointer;font-weight:600">Voir la figure SHAP complète et comment la lire</summary>
-      <div class="grid2" style="margin-top:16px;align-items:center">
-        <img src="img/4_shap_resume.png" alt="Figure SHAP : contribution de chaque facteur au risque pour toutes les mailles" loading="lazy">
-        <div>
-          <p>La figure est calculée sur un échantillon de 2&nbsp;000 mailles tirées au hasard, ce qui suffit à voir les tendances. Chaque point est une maille. <strong>À droite</strong> du trait, le facteur augmente son risque&nbsp;; <strong>à gauche</strong>, il le diminue. <strong>Rouge</strong> = valeur élevée du facteur, <strong>bleu</strong> = valeur faible.</p>
-          <ul>
-            <li><strong>Chaleur de l'été</strong>&nbsp;: les points rouges (étés chauds) sont à droite, donc la chaleur augmente le risque.</li>
-            <li><strong>Argile</strong>&nbsp;: rouge à droite, donc beaucoup d'argile augmente le risque.</li>
-            <li><strong>Contraste des pluies</strong>&nbsp;: rouge à gauche, donc des pluies très saisonnières diminuent le risque (effet surtout régional).</li>
-            <li><strong>Pente et versant nord</strong>&nbsp;: rouge à droite, effet plus faible. Le versant nord est une piste à vérifier sur le terrain, car l'ombre peut gêner la détection par satellite.</li>
-          </ul>
-        </div>
-      </div>
-    </details>
 
     <h3 style="margin:56px 0 8px">3. Ce qui fera monter le risque d'ici 2050</h3>
     <div class="grid2" style="align-items:center">
