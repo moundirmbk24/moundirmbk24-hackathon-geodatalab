@@ -120,7 +120,7 @@
           <p>Il fallait d'abord savoir où se trouve le pin sylvestre, et lequel est malade. Nous avons combiné deux cartes&nbsp;:</p>
           <ul>
             <li><strong>La BD Forêt de l'IGN</strong>, la carte officielle des forêts françaises, filtrée pour garder seulement les forêts de pin sylvestre.</li>
-            <li><strong>FORDEAD</strong>, une méthode de l'INRAE qui repère sur les images satellite Sentinel-2 les arbres dont la couleur change anormalement, signe de dépérissement (Dutrieux et al., 2024). Elle distingue «&nbsp;dépérissant&nbsp;» et «&nbsp;très dépérissant&nbsp;».</li>
+            <li><strong>FORDEAD</strong>, une méthode de l'INRAE qui repère sur les images satellite Sentinel-2 les arbres dont la couleur change anormalement, signe de dépérissement. Elle distingue «&nbsp;dépérissant&nbsp;» et «&nbsp;très dépérissant&nbsp;».</li>
           </ul>
           <div class="qgis" aria-label="Schéma des opérations QGIS">
             <figure>
@@ -214,7 +214,7 @@
             <tbody>
               <tr><td>Sol</td><td>Réserve en eau du sol (l'eau qu'il peut stocker pour les racines), argile, limon, cailloux</td><td>Cartes des sols INRAE, 90&nbsp;m</td><td>Texture prise entre 15 et 30&nbsp;cm de profondeur, là où se trouvent beaucoup de racines&nbsp;; réserve en eau sur 2&nbsp;m, cailloux déduits</td></tr>
               <tr><td>Relief</td><td>Pente, versant nord ou sud, zones où l'eau s'accumule (indice d'humidité topographique)</td><td>Modèle de terrain Copernicus 30&nbsp;m et MERIT Hydro, calculés dans Google Earth Engine</td><td>Moyenne sur la maille&nbsp;; l'altitude est volontairement exclue (voir étape 8)</td></tr>
-              <tr><td>Climat</td><td>Chaleur de l'été, pluie de l'été, pluie de l'année, contraste des pluies entre saisons</td><td>WorldClim 2.1, 1&nbsp;km (Fick et Hijmans, 2017)</td><td>Moyennes 1970-2000&nbsp;; bords côtiers complétés par les valeurs voisines</td></tr>
+              <tr><td>Climat</td><td>Chaleur de l'été, pluie de l'été, pluie de l'année, contraste des pluies entre saisons</td><td>WorldClim 2.1, 1&nbsp;km</td><td>Moyennes 1970-2000&nbsp;; bords côtiers complétés par les valeurs voisines</td></tr>
               <tr><td>2050</td><td>Les mêmes variables de climat, pour 2041-2060</td><td>Modèle climatique IPSL-CM6A-LR</td><td>Deux scénarios du GIEC&nbsp;: modéré (SSP2-4.5) et pessimiste (SSP5-8.5)</td></tr>
             </tbody>
           </table>
@@ -274,7 +274,7 @@
         <!-- 6 -->
         <div class="step-pane">
           <h3>Vérifier que le modèle est fiable</h3>
-          <p>Un modèle peut «&nbsp;tricher&nbsp;» en apprenant par cœur des zones voisines. Pour l'éviter, nous avons fait une <strong>validation spatiale</strong> (Roberts et al., 2017)&nbsp;: le département est découpé en <strong>blocs de 10&nbsp;km</strong>. On cache des blocs entiers au modèle, on l'entraîne sur les autres, puis on lui demande de deviner l'état des blocs cachés. On recommence 5 fois.</p>
+          <p>Un modèle peut «&nbsp;tricher&nbsp;» en apprenant par cœur des zones voisines. Pour l'éviter, nous avons fait une <strong>validation spatiale</strong>&nbsp;: le département est découpé en <strong>blocs de 10&nbsp;km</strong>. On cache des blocs entiers au modèle, on l'entraîne sur les autres, puis on lui demande de deviner l'état des blocs cachés. On recommence 5 fois.</p>
           <p>La note utilisée est l'<span class="def" title="Area Under the Curve : la probabilité que le modèle donne un risque plus élevé à une maille touchée qu'à une maille saine prise au hasard">AUC</span>&nbsp;: <strong>0,5 = hasard</strong>, <strong>1 = parfait</strong>.</p>
           <div class="chart-box sm"><canvas id="chAuc" aria-label="Note AUC pour chacun des 5 tests"></canvas></div>
           <div class="step-why"><b>Résultat&nbsp;:</b> la forêt aléatoire obtient <b>0,72 en moyenne</b> sur des zones qu'elle n'a jamais vues, contre 0,63 pour la régression logistique. Elle est aussi plus régulière d'un test à l'autre. <a href="#fiabilite">Voir la partie fiabilité</a>.</div>
@@ -307,7 +307,7 @@
         <!-- 9 -->
         <div class="step-pane">
           <h3>Aider à décider</h3>
-          <p>Une carte de 60&nbsp;000 mailles est précise, mais difficile à utiliser pour décider. Nous avons donc regroupé les résultats <strong>par commune</strong> et ajouté les <strong>volumes de bois</strong> de la carte FORMS (Schwartz et al., 2023).</p>
+          <p>Une carte de 60&nbsp;000 mailles est précise, mais difficile à utiliser pour décider. Nous avons donc regroupé les résultats <strong>par commune</strong> et ajouté les <strong>volumes de bois</strong> de la carte FORMS.</p>
           <p>Chaque commune reçoit une priorité selon la part de sa pinède en risque fort en 2050 (scénario pessimiste, par prudence)&nbsp;:</p>
           <ul>
             <li><span class="prio r"><i></i>Anticiper le renouvellement</span>&nbsp;: 40&nbsp;% ou plus de la pinède en risque fort.</li>
@@ -444,7 +444,6 @@
     <div class="lit">
       <blockquote>Une synthèse mondiale montre que la <strong>sécheresse et la chaleur</strong> provoquent des mortalités d'arbres sur tous les continents, et que ce risque augmente avec le réchauffement.<cite>Allen et al. (2010), Forest Ecology and Management</cite></blockquote>
       <blockquote>Dans le Valais suisse, vallée alpine sèche, la mortalité du pin sylvestre est liée surtout à la <strong>sécheresse</strong>, au relief et à la structure des peuplements&nbsp;; elle est la plus forte <strong>en dessous de 1&nbsp;000 m</strong>, où le chêne pubescent prend sa place.<cite>Rigling et al. (2013), Global Change Biology</cite></blockquote>
-      <blockquote>En région méditerranéenne française, les étés de <strong>canicule et de sécheresse 2003-2005</strong> ont fortement réduit la croissance, le feuillage et la production de cônes du pin sylvestre.<cite>Thabeet et al. (2009), Trees</cite></blockquote>
     </div>
     <div class="takeaway"><p><strong>Pourquoi&nbsp;:</strong> le pin sylvestre est un arbre des climats frais, qui vit ici à sa limite. Quand l'été dépasse environ 16&nbsp;°C et que le sol (argileux, en pente) lui donne mal l'eau, il manque d'eau, s'affaiblit et dépérit. Nos trois méthodes et la littérature disent la même chose.</p></div>
   </div>
@@ -512,7 +511,7 @@
         <div class="s-q"><span class="tag">3</span>Réponse 3, les volumes de bois</div>
         <h2>Combien de bois est en jeu</h2>
       </div>
-      <p class="lead">Nous avons croisé nos mailles avec <strong>FORMS</strong>, une carte du volume de bois de toute la France à 30&nbsp;m, produite à partir de satellites et des placettes de l'Inventaire forestier national (Schwartz et al., 2023).</p>
+      <p class="lead">Nous avons croisé nos mailles avec <strong>FORMS</strong>, une carte du volume de bois de toute la France à 30&nbsp;m, produite à partir de satellites et des placettes de l'Inventaire forestier national.</p>
     </div>
 
     <div class="stats">
@@ -651,20 +650,15 @@
         <div class="s-q"><span class="tag">i</span>Transparence</div>
         <h2>Notre usage de l'IA, et nos sources</h2>
       </div>
-      <p class="lead">Nous avons utilisé l'IA générative Claude (Anthropic) comme assistant pour le code, les explications et ce site&nbsp;; nous avons lancé, contrôlé et vérifié nous-mêmes chaque résultat et chaque référence.</p>
+      <p class="lead">Nous avons utilisé l'IA générative Claude (Anthropic) comme assistant pour le code, les explications et ce site&nbsp;; nous avons lancé, contrôlé et vérifié nous-mêmes chaque résultat.</p>
     </div>
 
     <h3 style="margin:8px 0 16px">Références</h3>
     <ul class="refs">
       <li>Allen C.D. et al. (2010). A global overview of drought and heat-induced tree mortality reveals emerging climate change risks for forests. <em>Forest Ecology and Management</em>, 259(4), 660-684.</li>
       <li>Breiman L. (2001). Random Forests. <em>Machine Learning</em>, 45, 5-32.</li>
-      <li>Dutrieux R., Ose K., de Boissieu F., Féret J.-B. (2024). fordead&nbsp;: a python package for vegetation anomalies detection from Sentinel-2 images. INRAE, UMR TETIS. doi:10.5281/zenodo.12802456</li>
-      <li>Fick S.E., Hijmans R.J. (2017). WorldClim 2&nbsp;: new 1-km spatial resolution climate surfaces for global land areas. <em>International Journal of Climatology</em>, 37(12), 4302-4315.</li>
       <li>Lundberg S.M., Lee S.-I. (2017). A unified approach to interpreting model predictions. <em>Advances in Neural Information Processing Systems</em>, 30.</li>
       <li>Rigling A. et al. (2013). Driving factors of a vegetation shift from Scots pine to pubescent oak in dry Alpine forests. <em>Global Change Biology</em>, 19(1), 229-240.</li>
-      <li>Roberts D.R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <em>Ecography</em>, 40, 913-929.</li>
-      <li>Schwartz M. et al. (2023). FORMS&nbsp;: Forest Multiple Source height, wood volume, and biomass maps in France at 10 to 30&nbsp;m resolution. <em>Earth System Science Data</em>, 15, 4927-4945.</li>
-      <li>Thabeet A. et al. (2009). Response of <em>Pinus sylvestris</em> L. to recent climatic events in the French Mediterranean region. <em>Trees</em>, 23(4), 843-853.</li>
     </ul>
   </div>
 </section>
